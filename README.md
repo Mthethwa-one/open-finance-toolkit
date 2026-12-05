@@ -5,7 +5,7 @@
 A small, independent TypeScript toolkit for building and teaching accounting software. It is not MO-1 and contains no copied proprietary source or real client records. Version 0.3.0-rc.3 is an open-source educational and developer release candidate, not a production accounting system.
 
 ## Getting started
-Start with the [installation guide](docs/getting-started.md), [worked accounting case](docs/worked-example.md), [API map](docs/api-guide.md) and [RC.3 release notes](docs/release-rc3.md). The [static documentation site source](docs/index.html) is prepared for optional free GitHub Pages hosting; deployment is not claimed.
+Start with the [installation guide](docs/getting-started.md), [worked accounting case](docs/worked-example.md), [API map](docs/api-guide.md), [reproducibility findings](docs/reproducibility.md) and [RC.3 release notes](docs/release-rc3.md). The [static documentation site source](docs/index.html) is prepared for optional free GitHub Pages hosting; deployment is not claimed.
 
 Requires Node.js 22+ and npm.
 

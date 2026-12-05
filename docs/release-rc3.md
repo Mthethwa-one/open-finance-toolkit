@@ -27,15 +27,15 @@ Follow [Getting started](getting-started.md), the [worked case](worked-example.m
 
 No complete statutory PAYE withholding, medical-credit calculation, statutory filings, IFRS financial statements, certified professional review, secure production storage, multicurrency settlement or automatic bank posting. Number-valued finance utilities are approximate; monetary bookkeeping uses bigint minor units.
 
-No formal external accounting or security certification is implied. Formal independent GitHub review is not recorded for the engineering correction. New distribution artifacts need exact-commit verification and maintainer review.
+No formal external accounting or security certification is implied. Technical review of the numerical correction is recorded in [PR #11](https://github.com/Mthethwa-one/open-finance-toolkit/pull/11). New distribution artifacts still require exact-commit verification and maintainer review.
 
 ## Distribution checklist
 
 - [x] Public repository and licence
 - [x] Engineering snapshot and hosted verification
 - [x] Source install instructions and executable worked case
-- [ ] Review final release documentation
-- [ ] Reconcile the local/hosted package hash discrepancy or explicitly limit the reproducibility claim
+- [x] Review final release documentation
+- [x] Document bounded same-toolchain reproducibility and the unresolved historical cross-environment archive difference; see [reproducibility findings](reproducibility.md)
 - [ ] Create a GitHub prerelease tag and notes on the approved commit
 - [ ] Enable GitHub Pages only after confirming free hosting settings
 - [ ] Collect genuine feedback
