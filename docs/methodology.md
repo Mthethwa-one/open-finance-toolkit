@@ -21,3 +21,9 @@ Straight-line allocation spreads cost less residual value across supplied whole 
 - **Can I run this against client data?** The repo is for development and education. Use synthetic data in this repo and independently review any real-world use.
 - **Do the ratios involve rounding?** The ratio helper returns exact numerator/denominator pairs; the caller decides display format and rounding. When the denominator is zero the result is `null`.
 - **Where is the public API?** Build the project and read `dist/index.d.ts`; the [synthetic example](../examples/synthetic.mjs) shows several calls together. Package publication is disabled.
+
+## Open invoice ageing (review draft)
+
+Use `openItemsAsOf` for one counterparty and one side (receivable or payable). Feed positive bigint minor-unit amounts in a single currency and complete date-stamped history. A user supplies explicit allocations from payments or credit notes to invoices; balances and ageing are computed as of the selected date. Amounts due today are current. The overdue bands are 1–30, 31–60, 61–90 and 91+ days. Unapplied sources remain separate and only reduce the reported net balance; they are not automatically applied. All supplied allocations are validated, including those after the snapshot date.
+
+For example, an invoice of 10,000 minor units and a posted payment of 4,000, explicitly allocated for 3,000, leave 7,000 open on the invoice, 1,000 unapplied, and 6,000 net. Validate subledger totals against the relevant control account externally. This API does not generate ledger postings, perform FX, account for refunds or settlement discounts, or provide statutory treatment.

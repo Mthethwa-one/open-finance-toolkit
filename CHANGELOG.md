@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added single-currency customer/supplier ageing, explicit allocations and unapplied source balances.
 - Added date-range trial balance with opening, movement and closing calculations.
 - Rejected invalid tax flags, non-string reconciliation dates and malformed payroll amounts.
 - Added reproducible install, updated CI and contributor guidance.

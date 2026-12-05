@@ -107,3 +107,5 @@ export function periodTrialBalance(
       closingNetDebit: row.openingNetDebit + row.movementDebit - row.movementCredit,
     }));
 }
+
+export * from './open-items.js';

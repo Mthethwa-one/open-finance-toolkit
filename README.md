@@ -41,5 +41,9 @@ See the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [methodology and
 
 `periodTrialBalance(journals, startDate, endDate)` accepts dated journals and inclusive ISO calendar dates. It returns net opening and closing balances and separate period debit and credit movements in bigint minor units. Net debit is positive for a debit balance and negative for a credit balance. Supply all opening history in the same currency; this helper does not close or lock a period.
 
+## Open invoices and ageing
+
+The review draft includes `openItemsAsOf` for customer and supplier balances with explicit payment or credit allocations. See [Accounting methodology](docs/methodology.md#open-invoice-ageing-review-draft) for assumptions and a synthetic example.
+
 ## Licence
 MIT. Package publication is disabled until release review.
