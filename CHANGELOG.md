@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-rc.2 (consolidated review candidate; not published)
+- Dated pre-close reports and comparative results, detailed payslips and separate liability journal lines.
+- Stronger overlapping-period, control account and closing journal validation.
+- Annualized PAYE estimate (not statutory withholding), validated covariance and portfolio risk, bounded loan amortization and additional financial maths.
+- Reconcile parallel Phase 2 implementations without merging competing branches independently.
+
 ## 0.3.0-rc.1 (review candidate; not published)
 - Source-reviewed South African tax estimates with explicit date coverage and outstanding professional review.
 - Bounded grouped bank matching, conflict detection and reconciliation bridge.
