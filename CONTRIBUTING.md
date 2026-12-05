@@ -1,0 +1,2 @@
+# Contributing
+Open an issue with a reproducible problem or proposed improvement. Use fictional data, write tests for normal and failure cases, and document accounting assumptions. Run `npm test` before submitting a pull request. Keep changes small and meaningful. Do not submit generated, repetitive or trivial contributions merely to increase counts. By contributing you confirm the right to license your contribution under the project's licence. Maintainers should independently review changes for correctness and security.
