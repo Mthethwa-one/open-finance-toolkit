@@ -35,12 +35,13 @@ function roundRatio(n: bigint, d: bigint): bigint { return (2n * n + d) / (2n * 
 /** Rate is supplied by the caller in basis points; 1500 = 15%. Half-up rounding for nonnegative amounts. */
 export function splitTax(amount: bigint, rateBps: bigint, inclusive = false): { net: bigint; tax: bigint; gross: bigint } {
   validAmount(amount); validAmount(rateBps);
+  if (typeof inclusive !== 'boolean') throw new TypeError('Expected a boolean inclusive flag');
   if (inclusive) { const tax = roundRatio(amount * rateBps, 10000n + rateBps); return { net: amount - tax, tax, gross: amount }; }
   const tax = roundRatio(amount * rateBps, 10000n); return { net: amount, tax, gross: amount + tax };
 }
 export type Transaction = Readonly<{ id: string; amount: bigint; date: string }>;
 function day(date: string): number {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new RangeError('Use YYYY-MM-DD');
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new RangeError('Use YYYY-MM-DD');
   const ms = Date.parse(date + 'T00:00:00Z');
   if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0,10) !== date) throw new RangeError('Invalid date');
   return ms / 86400000;
@@ -62,3 +63,47 @@ export function reconciliationCandidates(bank: Transaction, ledger: readonly Tra
 export * from './reporting.js';
 export * from './assets.js';
 export * from './payroll.js';
+
+export type DatedJournal = Journal & Readonly<{ date: string }>;
+export type PeriodTrialBalanceRow = Readonly<{
+  account: string;
+  openingNetDebit: bigint;
+  movementDebit: bigint;
+  movementCredit: bigint;
+  closingNetDebit: bigint;
+}>;
+/** Both endpoints are inclusive UTC calendar dates (YYYY-MM-DD). Supply all opening history. */
+export function periodTrialBalance(
+  journals: readonly DatedJournal[],
+  startDate: string,
+  endDate: string,
+): PeriodTrialBalanceRow[] {
+  const start = day(startDate), end = day(endDate);
+  if (start > end) throw new RangeError('Period start must not be after period end');
+  const seen = new Set<string>();
+  const ledger = new Map<string, { openingNetDebit: bigint; movementDebit: bigint; movementCredit: bigint }>();
+  for (const journal of journals) {
+    validateJournal(journal);
+    if (seen.has(journal.id)) throw new RangeError('Duplicate journal ID');
+    seen.add(journal.id);
+    const posted = day(journal.date);
+    if (posted > end) continue;
+    for (const line of journal.postings) {
+      const row = ledger.get(line.account) ?? { openingNetDebit: 0n, movementDebit: 0n, movementCredit: 0n };
+      if (posted < start) {
+        row.openingNetDebit += line.debit - line.credit;
+      } else {
+        row.movementDebit += line.debit;
+        row.movementCredit += line.credit;
+      }
+      ledger.set(line.account, row);
+    }
+  }
+  return [...ledger]
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([account, row]) => ({
+      account,
+      ...row,
+      closingNetDebit: row.openingNetDebit + row.movementDebit - row.movementCredit,
+    }));
+}
