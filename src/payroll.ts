@@ -1,3 +1,4 @@
+import { validateJournal } from './index.js';
 /** Arithmetic only; tax and deduction amounts must be calculated and reviewed externally. */
 export function payrollSummary(input:{earnings:readonly bigint[];employeeDeductions:readonly bigint[];employerContributions:readonly bigint[]}){
   const total=(values:readonly bigint[])=>{
@@ -50,6 +51,8 @@ export function calculatePayroll(employees: readonly PayrollEmployee[]): Readonl
 }
 export function payrollJournal(input: Readonly<{ id: string; date: string; employees: readonly PayrollEmployee[]; expenseAccount: string; netPayableAccount: string; employeeDeductionsAccount: string; employerContributionsAccount: string }>) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || new Date(`${input.date}T00:00:00Z`).toISOString().slice(0, 10) !== input.date) throw new RangeError('Invalid payroll date');
-  const result = calculatePayroll(input.employees); const postings = [{ account: input.expenseAccount, debit: result.totalEmployerCost, credit: 0n }, { account: input.netPayableAccount, debit: 0n, credit: result.netPay }, { account: input.employeeDeductionsAccount, debit: 0n, credit: result.deductions }, { account: input.employerContributionsAccount, debit: 0n, credit: result.employerContributions }];
+  nonempty(input.id,'journal id'); for (const account of [input.expenseAccount,input.netPayableAccount,input.employeeDeductionsAccount,input.employerContributionsAccount]) nonempty(account,'account');
+  const result = calculatePayroll(input.employees); const postings = [{ account: input.expenseAccount, debit: result.totalEmployerCost, credit: 0n }, { account: input.netPayableAccount, debit: 0n, credit: result.netPay }, { account: input.employeeDeductionsAccount, debit: 0n, credit: result.deductions }, { account: input.employerContributionsAccount, debit: 0n, credit: result.employerContributions }].filter(p=>p.debit!==0n||p.credit!==0n);
+  validateJournal({id:input.id,postings});
   return { id: input.id, date: input.date, postings, reference: `PAYROLL-${input.date}`, payroll: result };
 }
