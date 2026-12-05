@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {irr,netPresentValue,futureValue,decimalFinancialRatios,unitsOfProductionSchedule} from '../dist/index.js';
+const near=(actual,expected,tolerance=1e-9)=>assert.ok(Math.abs(actual-expected)<tolerance,`Expected ${expected}, got ${actual}`);
+test('IRR is invariant to scaling and difficult starting guesses',()=>{for(const scale of [1e-20,1,1e20])for(const guess of [-.95,.1,100])near(irr([-100*scale,120*scale],guess),.2);});
+test('IRR handles leading zero periods and negative rates',()=>{near(irr([0,-100,80]),-.2);near(irr([-100,0,121]),.1);});
+test('IRR rejects nonconventional inputs and excessive cash-flow counts',()=>{assert.throws(()=>irr([-100,230,-132]),/multiple IRRs/);assert.throws(()=>irr(Array(10001).fill(1)),/count/);assert.throws(()=>irr([-100,NaN,120]));});
+test('financial calculations reject nonfinite outputs',()=>{assert.throws(()=>futureValue(Number.MAX_VALUE,1,1),/finite/);assert.throws(()=>netPresentValue(-.99,[0,Number.MAX_VALUE]),/finite/);});
+const ratios={currentAssets:1000,currentLiabilities:500,inventory:200,totalDebt:400,equity:800,operatingProfit:100,interest:20,grossProfit:400,netProfit:80,assets:1200,revenue:1000,averageInventory:200,averageReceivables:100,averagePayables:150};
+test('turnover requires the correct cost or credit numerator',()=>{const r=decimalFinancialRatios({...ratios,costOfSales:600,creditSales:800,creditPurchases:450});assert.deepEqual([r.inventoryTurnover,r.receivablesTurnover,r.payablesTurnover,r.returnOnEquity],[3,8,3,.1]);});
+test('missing turnover data is undefined, not substituted with revenue',()=>{const r=decimalFinancialRatios(ratios);assert.deepEqual([r.inventoryTurnover,r.receivablesTurnover,r.payablesTurnover],[null,null,null]);assert.equal(decimalFinancialRatios({...ratios,averageInventory:0,costOfSales:600}).inventoryTurnover,null);});
+test('units-of-production validates nonzero capacity and limits',()=>{assert.throws(()=>unitsOfProductionSchedule(100n,0n,[0n],0n),/Invalid/);assert.throws(()=>unitsOfProductionSchedule(100n,0n,Array(12001).fill(0n),1n),/Invalid/);assert.equal(unitsOfProductionSchedule(100n,10n,[1n,2n],3n).at(-1).closing,10n);});
