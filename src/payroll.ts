@@ -108,3 +108,19 @@ export function reconcilePayrollJournal(payroll: Readonly<{ totalEmployerCost: b
   const debits = journal.postings.reduce((sum, posting) => sum + posting.debit, 0n), credits = journal.postings.reduce((sum, posting) => sum + posting.credit, 0n);
   return { expectedDebits: payroll.totalEmployerCost, actualDebits: debits, expectedCredits: payroll.netPay + payroll.deductions + payroll.employerContributions, actualCredits: credits, debitDifference: debits - payroll.totalEmployerCost, creditDifference: credits - (payroll.netPay + payroll.deductions + payroll.employerContributions), reconciled: debits === payroll.totalEmployerCost && credits === payroll.totalEmployerCost && credits === payroll.netPay + payroll.deductions + payroll.employerContributions };
 }
+
+export type DetailedPayrollAccounts=Readonly<{expense:string;netPayable:string;voluntaryPayable:string;statutoryPayable:string;employerPayable:string}>;
+/** Separate payroll liability accounts are required so equal total credits cannot conceal misclassification. */
+export function detailedPayrollJournal(input:{id:string;date:string;employees:readonly DetailedPayrollEmployee[];accounts:DetailedPayrollAccounts}){
+ nonempty(input.id,'journal id');
+ if(typeof input.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(input.date)||new Date(input.date+'T00:00:00Z').toISOString().slice(0,10)!==input.date)throw new RangeError('Invalid payroll date');
+ const a=input.accounts;
+ const accountIds=[a.expense,a.netPayable,a.voluntaryPayable,a.statutoryPayable,a.employerPayable];
+ for(const id of accountIds)nonempty(id,'payroll account');
+ if(new Set(accountIds).size!==accountIds.length)throw new RangeError('Detailed payroll accounts must be distinct');
+ const payroll=calculateDetailedPayroll(input.employees);
+ const voluntary=payroll.payslips.reduce((sum,p)=>sum+p.deductions.voluntary,0n),statutory=payroll.payslips.reduce((sum,p)=>sum+p.deductions.statutory,0n);
+ const postings=[{account:a.expense,debit:payroll.totalEmployerCost,credit:0n},{account:a.netPayable,debit:0n,credit:payroll.netPay},{account:a.voluntaryPayable,debit:0n,credit:voluntary},{account:a.statutoryPayable,debit:0n,credit:statutory},{account:a.employerPayable,debit:0n,credit:payroll.employerContributions}].filter(p=>p.debit!==0n||p.credit!==0n);
+ validateJournal({id:input.id,postings});
+ return {id:input.id,date:input.date,postings,payroll,reference:'PAYROLL-'+input.id};
+}
