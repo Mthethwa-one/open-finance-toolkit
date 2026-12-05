@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/Mthethwa-one/open-finance-toolkit/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Mthethwa-one/open-finance-toolkit/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A small, independent TypeScript toolkit for building and teaching accounting software. It is not MO-1 and contains no copied proprietary source or real client records. Version 0.2.0 is an initial open-source library, not a production accounting system.
+A small, independent TypeScript toolkit for building and teaching accounting software. It is not MO-1 and contains no copied proprietary source or real client records. Version 0.3.0-rc.1 is an open-source review candidate, not a production accounting system.
 
 ## Getting started
 Requires Node.js 22+ and npm.
@@ -43,7 +43,7 @@ See the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [methodology and
 
 ## Open invoices and ageing
 
-The review draft includes `openItemsAsOf` for customer and supplier balances with explicit payment or credit allocations. See [Accounting methodology](docs/methodology.md#open-invoice-ageing-review-draft) for assumptions and a synthetic example.
+The library includes `openItemsAsOf` for customer and supplier balances with explicit payment or credit allocations. See [Accounting methodology](docs/methodology.md#open-invoice-ageing-review-draft) for assumptions and a synthetic example.
 
 ## Licence
 MIT. Package publication is disabled until release review.
