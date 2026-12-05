@@ -115,7 +115,7 @@ export function closingJournal(journals: readonly Journal[], chart: ChartOfAccou
   if (net > 0n) postings.push({ account: retainedEarningsAccount, debit: net, credit: 0n });
   if (net < 0n) postings.push({ account: retainedEarningsAccount, debit: 0n, credit: -net });
   if (postings.length === 0) throw new RangeError('No income or expense balances to close');
-  const result = { id, date: dateValue, postings, reference: `CLOSE-${dateValue}`, adjusting: true } as LedgerJournal;
+  const result = { id, date: dateValue, postings, reference: `CLOSE-${dateValue}`, source: 'period-close', adjusting: true } as LedgerJournal;
   validateLedgerJournal(result, chart);
   return result;
 }
