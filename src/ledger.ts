@@ -25,11 +25,12 @@ export class ChartOfAccounts {
     for (const account of accounts) {
       text(account.id, 'Account id'); text(account.name, 'Account name');
       if (!['asset', 'liability', 'equity', 'income', 'expense'].includes(account.classification)) throw new RangeError(`Invalid classification for ${account.id}`);
+      if (account.controlFor !== undefined && !((account.controlFor === 'receivable' && account.classification === 'asset') || (account.controlFor === 'payable' && account.classification === 'liability'))) throw new RangeError('Invalid control-account classification');
       if (map.has(account.id)) throw new RangeError(`Duplicate account: ${account.id}`);
       map.set(account.id, Object.freeze({ ...account }));
     }
     this.byId = map;
-    this.accounts = [...map.values()].sort((a, b) => a.id.localeCompare(b.id));
+    this.accounts = Object.freeze([...map.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0));
   }
   get(id: string): Account | undefined { return this.byId.get(id); }
   require(id: string): Account { const account = this.get(id); if (!account) throw new RangeError(`Unknown account: ${id}`); return account; }
@@ -63,6 +64,10 @@ function inPeriod(day: string, period: AccountingPeriod): boolean {
 /** Validates a deterministic journal batch, including account existence, duplicate IDs/references and locked periods. */
 export function validateJournalBatch(journals: readonly LedgerJournal[], chart: ChartOfAccounts, periods: readonly AccountingPeriod[] = []): void {
   const ids = new Set<string>(); const references = new Set<string>();
+  const periodIds=new Set<string>(); const ordered=[...periods];
+  for(const p of ordered){text(p.id,'Period ID');date(p.startDate);date(p.endDate);if(p.startDate>p.endDate||p.locked!==undefined&&typeof p.locked!=='boolean')throw new RangeError('Invalid accounting period');if(periodIds.has(p.id))throw new RangeError('Duplicate accounting period ID');periodIds.add(p.id);}
+  ordered.sort((a,b)=>a.startDate<b.startDate?-1:a.startDate>b.startDate?1:0);
+  for(let i=1;i<ordered.length;i++)if(ordered[i]!.startDate<=ordered[i-1]!.endDate)throw new RangeError('Overlapping accounting periods');
   for (const journal of journals) {
     validateLedgerJournal(journal, chart);
     if (ids.has(journal.id)) throw new RangeError(`Duplicate journal ID: ${journal.id}`);
@@ -93,7 +98,8 @@ export function reversingJournal(journal: LedgerJournal, id: string, dateOverrid
 }
 
 export function closingJournal(journals: readonly Journal[], chart: ChartOfAccounts, id: string, dateValue: string, retainedEarningsAccount: string): LedgerJournal {
-  text(id, 'Closing journal id'); date(dateValue); chart.require(retainedEarningsAccount);
+  text(id, 'Closing journal id'); date(dateValue); if(chart.require(retainedEarningsAccount).classification!=='equity')throw new RangeError('Closing account must be equity');
+  const ids=new Set<string>();for(const journal of journals){validateJournal(journal);if(ids.has(journal.id)||journal.id===id)throw new RangeError('Duplicate closing input journal ID');ids.add(journal.id);if('date' in journal){date(journal.date);if((journal.date as string)>dateValue)throw new RangeError('Future journal in closing batch');}}
   const rows = new Map<string, bigint>();
   for (const journal of journals) for (const line of journal.postings) {
     chart.require(line.account);
@@ -109,7 +115,7 @@ export function closingJournal(journals: readonly Journal[], chart: ChartOfAccou
   if (net > 0n) postings.push({ account: retainedEarningsAccount, debit: net, credit: 0n });
   if (net < 0n) postings.push({ account: retainedEarningsAccount, debit: 0n, credit: -net });
   if (postings.length === 0) throw new RangeError('No income or expense balances to close');
-  const result = { id, date: dateValue, postings, reference: `CLOSE-${dateValue}`, adjusting: true } as LedgerJournal;
+  const result = { id, date: dateValue, postings, reference: `CLOSE-${dateValue}`, source: 'period-close', adjusting: true } as LedgerJournal;
   validateLedgerJournal(result, chart);
   return result;
 }
@@ -117,6 +123,7 @@ export function closingJournal(journals: readonly Journal[], chart: ChartOfAccou
 export type ControlReconciliation = Readonly<{ side: 'receivable' | 'payable'; subledgerNet: bigint; controlNetDebit: bigint; difference: bigint; reconciled: boolean }>;
 /** Compares a dated open-item balance to the GL control account; it never changes either balance. */
 export function reconcileControlAccount(side: 'receivable' | 'payable', subledgerNet: bigint, controlNetDebit: bigint): ControlReconciliation {
+  if(side!=='receivable'&&side!=='payable')throw new RangeError('Invalid control-account side');
   if (typeof subledgerNet !== 'bigint' || typeof controlNetDebit !== 'bigint') throw new TypeError('Control balances must be bigint');
   const expectedControl = side === 'receivable' ? subledgerNet : -subledgerNet;
   return { side, subledgerNet, controlNetDebit, difference: controlNetDebit - expectedControl, reconciled: controlNetDebit === expectedControl };

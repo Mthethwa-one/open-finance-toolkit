@@ -3,21 +3,41 @@ export type ReconciliationMatch = Readonly<{ bankIds: readonly string[]; ledgerI
 export type ReconciliationResult = Readonly<{ matches: readonly ReconciliationMatch[]; unmatchedBankIds: readonly string[]; unmatchedLedgerIds: readonly string[]; ambiguousBankIds: readonly string[] }>;
 function day(value: string): number { if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new RangeError('Date must use YYYY-MM-DD'); const ms = Date.parse(`${value}T00:00:00Z`); if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== value) throw new RangeError(`Invalid date: ${value}`); return ms / 86400000; }
 function id(value: string): void { if (typeof value !== 'string' || value.trim() === '') throw new TypeError('Transaction id must be nonempty'); }
-/** Bounded one-to-one suggestions. Ambiguous candidates are reported, never auto-approved. */
+/** Only mutually unique one-to-one candidates are returned. A shared candidate is ambiguous regardless of input ordering. */
 export function reconcileOneToOne(bank: readonly BankRecord[], ledger: readonly BankRecord[], options: Readonly<{ dateToleranceDays?: number; maxInput?: number }> = {}): ReconciliationResult {
-  const tolerance = options.dateToleranceDays ?? 3, maxInput = options.maxInput ?? 5000;
-  if (!Number.isSafeInteger(tolerance) || tolerance < 0 || !Number.isSafeInteger(maxInput) || maxInput < 1) throw new RangeError('Invalid reconciliation bounds');
-  if (bank.length > maxInput || ledger.length > maxInput) throw new RangeError('Reconciliation input exceeds safety bound');
-  const seenBank = new Set<string>(), seenLedger = new Set<string>();
-  for (const record of bank) { id(record.id); day(record.date); if (typeof record.amount !== 'bigint') throw new TypeError('Amounts must be bigint'); if (seenBank.has(record.id)) throw new RangeError(`Duplicate bank id: ${record.id}`); seenBank.add(record.id); }
-  for (const record of ledger) { id(record.id); day(record.date); if (typeof record.amount !== 'bigint') throw new TypeError('Amounts must be bigint'); if (seenLedger.has(record.id)) throw new RangeError(`Duplicate ledger id: ${record.id}`); seenLedger.add(record.id); }
-  const matches: ReconciliationMatch[] = [], usedLedger = new Set<string>(), ambiguous = new Set<string>();
-  for (const b of bank) {
-    const candidates = ledger.filter(l => !usedLedger.has(l.id) && l.amount === b.amount && Math.abs(day(l.date) - day(b.date)) <= tolerance && (b.reference === undefined || l.reference === undefined || b.reference === l.reference));
-    if (candidates.length === 1) { const l = candidates[0]!; const reasons = ['amount']; if (b.date === l.date) reasons.push('date'); if (b.reference !== undefined && b.reference === l.reference) reasons.push('reference'); matches.push({ bankIds: [b.id], ledgerIds: [l.id], score: reasons.length, reasons, reviewRequired: true }); usedLedger.add(l.id); }
-    else if (candidates.length > 1) ambiguous.add(b.id);
+ const tolerance=options.dateToleranceDays??3,maxInput=options.maxInput??5000;
+ if(!Number.isSafeInteger(tolerance)||tolerance<0||tolerance>365||!Number.isSafeInteger(maxInput)||maxInput<1||maxInput>5000)throw new RangeError('Invalid reconciliation bounds');
+ if(bank.length>maxInput||ledger.length>maxInput)throw new RangeError('Reconciliation input exceeds safety bound');
+ const prep=(rows:readonly BankRecord[])=>{
+  const ids=new Set<string>();
+  return rows.map(r=>{id(r.id);if(ids.has(r.id))throw new RangeError('Duplicate transaction ID: '+r.id);ids.add(r.id);
+   if(typeof r.amount!=='bigint')throw new TypeError('Amounts must be bigint');
+   if(r.reference!==undefined&&typeof r.reference!=='string')throw new TypeError('Invalid reference');
+   return {...r,dayNumber:day(r.date)};
+  });
+ };
+ const bs=prep(bank),ls=prep(ledger);
+ // Store at most one candidate per bank and count shared ledger candidates; no quadratic-size edge list.
+ const byAmount=new Map<bigint,typeof ls>();
+ for(const l of ls){const bucket=byAmount.get(l.amount)??[];bucket.push(l);byAmount.set(l.amount,bucket);}
+ const counts=new Map<string,number>();
+ const candidates=bs.map(b=>{
+  let count=0,first:typeof ls[number]|undefined;
+  for(const l of byAmount.get(b.amount)??[]){
+   if(Math.abs(l.dayNumber-b.dayNumber)>tolerance||(b.reference!==undefined&&l.reference!==undefined&&b.reference!==l.reference))continue;
+   count++;if(count===1)first=l;counts.set(l.id,(counts.get(l.id)??0)+1);
   }
-  return { matches, unmatchedBankIds: bank.filter(x => !matches.some(m => m.bankIds.includes(x.id))).map(x => x.id), unmatchedLedgerIds: ledger.filter(x => !usedLedger.has(x.id)).map(x => x.id), ambiguousBankIds: [...ambiguous] };
+  return {b,count,first};
+ });
+ const matches:ReconciliationMatch[]=[],matchedBank=new Set<string>(),matchedLedger=new Set<string>(),ambiguousBankIds:string[]=[];
+ for(const {b,count,first} of candidates){
+  if(count===0)continue;
+  if(count!==1||first===undefined||counts.get(first.id)!==1){ambiguousBankIds.push(b.id);continue;}
+  const reasons=['amount'];if(b.date===first.date)reasons.push('date');if(b.reference!==undefined&&b.reference===first.reference)reasons.push('reference');
+  matches.push({bankIds:[b.id],ledgerIds:[first.id],score:reasons.length,reasons,reviewRequired:true});
+  matchedBank.add(b.id);matchedLedger.add(first.id);
+ }
+ return {matches,unmatchedBankIds:bs.filter(r=>!matchedBank.has(r.id)).map(r=>r.id),unmatchedLedgerIds:ls.filter(r=>!matchedLedger.has(r.id)).map(r=>r.id),ambiguousBankIds};
 }
 
 export type GroupedOptions=Readonly<{dateToleranceDays?:number;amountTolerance?:bigint;maxGroupSize?:number;maxInput?:number;maxSearchSteps?:number;maxMatches?:number}>;
