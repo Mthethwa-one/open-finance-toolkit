@@ -1,5 +1,5 @@
 import { financialSummary, type Classification } from './reporting.js';
-import { trialBalance, type Journal } from './index.js';
+import { trialBalance, validateJournal, type Journal } from './index.js';
 
 export type StatementOfFinancialPosition = Readonly<{ assets: bigint; liabilities: bigint; equity: bigint; retainedEarnings: bigint; equationDifference: bigint }>;
 export type ProfitOrLoss = Readonly<{ income: bigint; expenses: bigint; profit: bigint }>;
@@ -22,13 +22,24 @@ export function statementOfChangesInEquity(input: Readonly<{ openingEquity: bigi
 /** Direct cash-flow classification from cash postings and the mapped non-cash account. */
 export function directCashFlow(journals: readonly Journal[], cashAccount: string, classifications: ReadonlyMap<string, CashFlowClassification>): CashFlow {
   let operating = 0n, investing = 0n, financing = 0n;
-  for (const journal of journals) for (const line of journal.postings) if (line.account === cashAccount) {
-    const cashDelta = line.debit - line.credit;
-    for (const other of journal.postings) if (other.account !== cashAccount) {
-      const kind = classifications.get(other.account); if (!kind) throw new RangeError(`Unclassified cash-flow account: ${other.account}`);
-      if (kind === 'operating') operating += cashDelta; else if (kind === 'investing') investing += cashDelta; else financing += cashDelta;
-      break;
+  const seen=new Set<string>();
+  for (const journal of journals) {
+    validateJournal(journal);
+    if(seen.has(journal.id)) throw new RangeError('Duplicate journal ID'); seen.add(journal.id);
+    const cash=journal.postings.filter(p=>p.account===cashAccount).reduce((sum,p)=>sum+p.debit-p.credit,0n);
+    if(cash===0n) continue;
+    const parts={operating:0n,investing:0n,financing:0n};
+    for(const p of journal.postings) {
+      if(p.account===cashAccount) continue;
+      const kind=classifications.get(p.account);
+      if(kind!=='operating'&&kind!=='investing'&&kind!=='financing') throw new RangeError('Unclassified cash-flow account: '+p.account);
+      // Compound journals with both noncash debits and credits require explicit cash allocation.
+      const delta=p.credit-p.debit;
+      if((cash>0n&&delta<0n)||(cash<0n&&delta>0n)) throw new RangeError('Mixed-sign cash journal requires explicit allocation');
+      parts[kind]+=delta;
     }
+    if(parts.operating+parts.investing+parts.financing!==cash) throw new RangeError('Cash allocation does not reconcile');
+    operating+=parts.operating; investing+=parts.investing; financing+=parts.financing;
   }
   return { operating, investing, financing, netChange: operating + investing + financing };
 }
