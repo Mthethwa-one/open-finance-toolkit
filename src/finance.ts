@@ -46,3 +46,22 @@ export function cashConversionCycle(input:{averageInventory:number;averageReceiv
  const inventoryDays=result(input.averageInventory/input.costOfSales*input.days),receivableDays=result(input.averageReceivables/input.creditSales*input.days),payableDays=result(input.averagePayables/input.creditPurchases*input.days);
  return {inventoryDays,receivableDays,payableDays,cycle:result(inventoryDays+receivableDays-payableDays)};
 }
+
+/** Fixed-rate, level-payment, number-valued estimate. Does not round to currency cents or generate postings. */
+export function loanAmortizationSchedule(principal:number,annualRate:number,paymentsPerYear:number,payments:number){
+ if(!Number.isSafeInteger(payments)||payments<1||payments>12000||annualRate<0)throw new RangeError('Loan schedule outside supported bounds');
+ const payment=result(loanPayment(principal,annualRate,paymentsPerYear,payments)),r=annualRate/paymentsPerYear;
+ let balance=principal;
+ return Array.from({length:payments},(_,index)=>{
+  const openingBalance=balance,interest=result(balance*r),principalPaid=index===payments-1?balance:Math.min(balance,Math.max(0,payment-interest));
+  balance=result(balance-principalPaid);
+  return {period:index+1,openingBalance,payment:result(principalPaid+interest),interest,principal:principalPaid,closingBalance:balance};
+ });
+}
+export function annuityFutureValue(payment:number,ratePerPeriod:number,periods:number,due=false){
+ finite(payment,'payment');rate(ratePerPeriod);if(!Number.isSafeInteger(periods)||periods<1||periods>12000||typeof due!=='boolean')throw new RangeError('Invalid annuity inputs');
+ const factor=ratePerPeriod===0?periods:Math.expm1(periods*Math.log1p(ratePerPeriod))/ratePerPeriod;
+ return result(payment*factor*(due?1+ratePerPeriod:1));
+}
+export function workingCapital(currentAssets:number,currentLiabilities:number){finite(currentAssets,'currentAssets');finite(currentLiabilities,'currentLiabilities');return result(currentAssets-currentLiabilities);}
+export function marginOfSafety(actualSales:number,breakEven:number){finite(actualSales,'actualSales');finite(breakEven,'breakEven');return result(actualSales-breakEven);}
