@@ -19,7 +19,7 @@ const individual26=rule('PIT-2026','2025-03-01','2026-02-28',sources.individual)
 const individual27=rule('PIT-2027','2026-03-01','2027-02-28',sources.individual);
 const corporate28=rule('CIT-28','2022-04-01','2023-03-30',sources.corporate);
 const corporate27=rule('CIT-27','2023-03-31','2027-03-31',sources.corporate);
-export const zaTaxReference=Object.freeze({vatOld,vatNew,uifRule,sdlRule,individual26,individual27,corporate28,corporate27,sources,checked,payeStatus:'not implemented' as const});
+export const zaTaxReference=Object.freeze({vatOld,vatNew,uifRule,sdlRule,individual26,individual27,corporate28,corporate27,sources,checked,payeStatus:'annualized estimate only; statutory withholding not implemented' as const});
 function money(x:bigint){if(typeof x!=='bigint'||x<0n)throw new RangeError('Expected nonnegative bigint cents');}
 function date(x:string){if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||new Date(x+'T00:00:00Z').toISOString().slice(0,10)!==x)throw new RangeError('Invalid date');}
 type Rule=ReturnType<typeof rule>;
@@ -67,4 +67,11 @@ export function zaProvisionalEstimate(input:{annualEstimatedNetTax:bigint;period
  if(![1,2,3].includes(input.period)||input.period===1&&input.priorProvisionalPayments!==0n)throw new RangeError('Invalid provisional period');
  const target=input.period===1?fraction(input.annualEstimatedNetTax,2n):input.annualEstimatedNetTax;
  return {estimatedPayment:max0(target-input.employeeTaxPaid-input.foreignCredits-input.priorProvisionalPayments),source:sources.provisional,sourceReviewedOn:checked};
+}
+
+/** Constant monthly taxable pay for a complete tax year only. Not SARS PAYE withholding tables. */
+export function zaAnnualizedPayeEstimate(monthlyTaxableRemuneration:bigint,payDate:string,ageAtYearEnd:number){
+ money(monthlyTaxableRemuneration);const r=select(payDate,[individual26,individual27]);
+ const estimate=zaIndividualTaxEstimate(monthlyTaxableRemuneration*12n,r.effectiveTo,ageAtYearEnd);
+ return {annualTax:estimate.tax,estimatedMonthlyPaye:fraction(estimate.tax,12n),method:'annualized-estimate-only' as const,statutoryWithholdingVerified:false as const,rule:estimate.rule};
 }
