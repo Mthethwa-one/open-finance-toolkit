@@ -114,3 +114,5 @@ export * from './tax.js';
 export * from './reconciliation.js';
 export * from './finance.js';
 export * from './statements.js';
+
+export * from './za-tax.js';

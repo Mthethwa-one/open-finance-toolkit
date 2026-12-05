@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-rc.1 (review candidate; not published)
+- Source-reviewed South African tax estimates with explicit date coverage and outstanding professional review.
+- Bounded grouped bank matching, conflict detection and reconciliation bridge.
+- Fixed generic tax bracket boundaries, zero payroll postings and compound cash-flow allocation.
+- Added finance methods, asserted fictional lifecycle and regression cases.
+- PAYE, professional review and full statutory release gates remain outstanding.
+
+## Earlier unreleased changes
 - Added chart-of-accounts and ledger validation, period locks, reversals, closing entries and explicit AR/AP control-account reconciliation.
 - Added configurable VAT/progressive-tax arithmetic, payroll journals, reducing-balance and units-of-production depreciation, asset disposal and impairment primitives.
 - Added bounded one-to-one bank reconciliation suggestions, statement/cash-flow utilities and finance mathematics with convergence checks.

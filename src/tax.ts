@@ -26,6 +26,7 @@ export function activeTaxRule(rules: readonly TaxRule[], dateValue: string, juri
 }
 export function calculateVat(amount: bigint, rateBps: bigint, inclusive: boolean, classification: VatClassification = 'standard', rule?: TaxRule): VatResult {
   money(amount); money(rateBps); if (typeof inclusive !== 'boolean') throw new TypeError('inclusive must be boolean');
+  if (!['standard','zero-rated','exempt','out-of-scope'].includes(classification)) throw new RangeError('Invalid VAT classification'); if (rule !== undefined) { validateTaxRule(rule); if (rule.rateBps !== rateBps) throw new RangeError('VAT rate does not match rule'); }
   if (classification !== 'standard' || rateBps === 0n) return { net: amount, vat: 0n, gross: amount, classification, ...(rule === undefined ? {} : { ruleId: rule.id }) };
   const vat = inclusive ? round(amount * rateBps, 10000n + rateBps, rule?.rounding ?? 'half-up') : round(amount * rateBps, 10000n, rule?.rounding ?? 'half-up');
   return inclusive ? { net: amount - vat, vat, gross: amount, classification, ...(rule === undefined ? {} : { ruleId: rule.id }) } : { net: amount, vat, gross: amount + vat, classification, ...(rule === undefined ? {} : { ruleId: rule.id }) };
@@ -37,13 +38,28 @@ export function vatReconciliation(transactions: readonly Readonly<{ inputVat: bi
 }
 export type TaxBracket = Readonly<{ upTo: bigint | null; rateBps: bigint }>;
 export function progressiveTax(taxableIncome: bigint, brackets: readonly TaxBracket[], rebate = 0n): bigint {
-  money(taxableIncome, 'taxableIncome'); money(rebate, 'rebate'); if (brackets.length === 0) return 0n;
-  let previous = 0n, tax = 0n;
-  for (const bracket of brackets) { if (bracket.upTo !== null && bracket.upTo <= previous) throw new RangeError('Tax brackets must be strictly ascending'); money(bracket.rateBps, 'rateBps'); const upper = bracket.upTo ?? taxableIncome; const slice = taxableIncome > upper ? upper - previous : taxableIncome > previous ? taxableIncome - previous : 0n; tax += round(slice * bracket.rateBps, 10000n, 'half-up'); if (taxableIncome <= upper) break; previous = upper; }
-  if (previous < taxableIncome && brackets.at(-1)?.upTo !== null) throw new RangeError('Tax brackets do not cover taxable income');
-  return tax > rebate ? tax - rebate : 0n;
+  money(taxableIncome, 'taxableIncome'); money(rebate, 'rebate');
+  if (brackets.length === 0) throw new RangeError('Tax brackets required');
+  let previous=0n;
+  for (const [i,b] of brackets.entries()) {
+    money(b.rateBps,'rateBps');
+    if (b.rateBps > 10000n) throw new RangeError('Rate exceeds 100%');
+    if (b.upTo === null) { if (i !== brackets.length-1) throw new RangeError('Open bracket must be last'); }
+    else { money(b.upTo,'upTo'); if (b.upTo<=previous) throw new RangeError('Tax brackets must be strictly ascending'); previous=b.upTo; }
+  }
+  if (brackets.at(-1)?.upTo !== null && taxableIncome>previous) throw new RangeError('Tax brackets do not cover taxable income');
+  previous=0n; let numerator=0n;
+  for (const b of brackets) {
+    const upper=b.upTo===null||b.upTo>taxableIncome?taxableIncome:b.upTo;
+    if (upper>previous) numerator+=(upper-previous)*b.rateBps;
+    if (upper===taxableIncome) break;
+    previous=upper;
+  }
+  const tax=round(numerator,10000n,'half-up');
+  return tax>rebate?tax-rebate:0n;
 }
 export function payrollStatutoryStructure(input: Readonly<{ gross: bigint; paye: bigint; uifEmployee: bigint; uifEmployer: bigint; sdl: bigint }>) {
   for (const value of Object.values(input)) money(value);
+  if (input.paye + input.uifEmployee > input.gross) throw new RangeError('Deductions exceed gross');
   return { ...input, employeeDeductions: input.paye + input.uifEmployee, employerContributions: input.uifEmployer + input.sdl, netPay: input.gross - input.paye - input.uifEmployee };
 }
