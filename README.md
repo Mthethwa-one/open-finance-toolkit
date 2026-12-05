@@ -47,3 +47,7 @@ The review draft includes `openItemsAsOf` for customer and supplier balances wit
 
 ## Licence
 MIT. Package publication is disabled until release review.
+
+## Phase 2 review candidate
+
+See [source-reviewed tax estimates](docs/tax.md) and [validation and remaining release gates](docs/phase2-validation.md). Run `npm run build && node examples/end-to-end.mjs` for an asserted synthetic accounting cycle. The new grouped reconciliation and financial maths utilities are review candidates, not production-approved. PAYE remains unimplemented; npm publishing stays disabled.
