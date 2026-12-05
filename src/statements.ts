@@ -45,3 +45,16 @@ export function budgetVsActual(journals: readonly Journal[], budgets: ReadonlyMa
   const accounts = new Set([...budgets.keys(), ...actual.keys()]);
   return [...accounts].sort().map(account => { const budget = budgets.get(account) ?? 0n, current = actual.get(account) ?? 0n; bigint(budget, `budget for ${account}`); return { account, budget, actual: current, variance: current - budget }; });
 }
+export type ComparativeValue = Readonly<{ account: string; current: bigint; prior: bigint; change: bigint }>;
+export function comparativeProfitOrLoss(current: readonly Journal[], prior: readonly Journal[], chart: ReadonlyMap<string, Classification>): Readonly<{ current: ProfitOrLoss; prior: ProfitOrLoss; comparison: readonly ComparativeValue[] }> {
+  const currentStatement = statementOfProfitOrLoss(current, chart), priorStatement = statementOfProfitOrLoss(prior, chart);
+  const currentRows = new Map(trialBalance(current).map(row => [row.account, row.netDebit] as const)), priorRows = new Map(trialBalance(prior).map(row => [row.account, row.netDebit] as const));
+  const accounts = [...new Set([...currentRows.keys(), ...priorRows.keys()])].sort();
+  return { current: currentStatement, prior: priorStatement, comparison: accounts.map(account => { const currentValue = currentRows.get(account) ?? 0n, priorValue = priorRows.get(account) ?? 0n; return { account, current: currentValue, prior: priorValue, change: currentValue - priorValue }; }) };
+}
+export function retainedEarningsReconciliation(opening: bigint, profit: bigint, distributions: bigint, closing: bigint): Readonly<{ expectedClosing: bigint; suppliedClosing: bigint; difference: bigint; reconciled: boolean }> {
+  bigint(opening, 'opening'); bigint(profit, 'profit'); bigint(distributions, 'distributions'); bigint(closing, 'closing'); const expectedClosing = opening + profit - distributions; return { expectedClosing, suppliedClosing: closing, difference: closing - expectedClosing, reconciled: closing === expectedClosing };
+}
+export function validateOpeningClosingBalances(opening: ReadonlyMap<string, bigint>, movements: ReadonlyMap<string, bigint>, closing: ReadonlyMap<string, bigint>): void {
+  const accounts = new Set([...opening.keys(), ...movements.keys(), ...closing.keys()]); for (const account of accounts) { const open = opening.get(account) ?? 0n, movement = movements.get(account) ?? 0n, close = closing.get(account) ?? 0n; bigint(open, `opening ${account}`); bigint(movement, `movement ${account}`); bigint(close, `closing ${account}`); if (open + movement !== close) throw new RangeError(`Opening and closing balances do not reconcile for ${account}`); }
+}

@@ -32,6 +32,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUC
 - `financialRatios(input)` returns exact rational current, quick and profit-margin ratios; a zero denominator returns null.
 - `straightLineSchedule(cost, residual, periods)` allocates depreciation in whole periods, distributing remainder cents early. Caller determines useful life, residual value, timing and accounting policy. No tax allowances or impairment handling.
 - `payrollSummary(input)` sums supplied earnings, deductions and employer contributions. It does not compute PAYE, UIF or statutory deductions.
+- `calculateDetailedPayroll(input)` returns synthetic payslips for salaries, hours, overtime, allowances, bonuses, voluntary deductions and supplied statutory deductions; `reconcilePayrollJournal` checks the journal totals.
+- `reconcileGrouped(bank, ledger)` suggests bounded one-to-many and many-to-one bank matches. Every grouped result remains marked for review.
+- `individualIncomeTax`, `corporateIncomeTax`, `uifContributions` and `sdlContribution` use the dated source register in `statutory.ts`. They are source-verified calculations, not SARS certification or complete PAYE-table emulation.
+- `irrSolutions`, `mirr`, `paybackPeriod`, `loanAmortizationSchedule`, `weightedAverageCostOfCapital`, CAPM and portfolio metrics are documented-number calculations with explicit convergence and undefined-ratio errors.
 - Run `npm run build` then `node examples/synthetic.mjs` to explore fictional data.
 
 ## Roadmap

@@ -14,4 +14,5 @@ Add features in tested slices: shared invariants and dates first; policy-sensiti
 - `payroll.ts` calculates supplied fictional employee inputs and produces a balanced journal. It does not determine statutory liability.
 - `statements.ts` supplies calculation and reconciliation utilities, not complete statutory financial statements.
 - `finance.ts` uses JavaScript numbers for rates and mathematical outputs; callers must set precision and rounding at their display or monetary boundary. IRR uses bounded Newton iteration and reports convergence failure.
+- `statutory.ts` keeps dated South African source metadata and annual 2026/2027 calculations separate from generic tax arithmetic. PAYE is explicitly an annualized estimate, not a replacement for the SARS period deduction tables.
 - No module persists data, sends transactions, handles credentials or calls an external service.

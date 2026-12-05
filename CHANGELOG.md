@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- Added sourced South African 2026/2027 annual tax tables, statutory rule register, UIF/SDL, corporate tax, PAYE annualized estimate and provisional-tax primitives; professional validation remains pending.
+- Added detailed synthetic payroll, payslip structures, period reporting and payroll journal reconciliation.
+- Added bounded grouped one-to-many/many-to-one reconciliation with ambiguity, outstanding-item and difference reporting.
+- Added MIRR, multiple-IRR search, payback, amortisation, perpetuities, WACC, CAPM, portfolio risk and performance metrics.
+- Added a complete fictional lifecycle integration test covering opening balances through closing and AR/AP controls.
 - Added chart-of-accounts and ledger validation, period locks, reversals, closing entries and explicit AR/AP control-account reconciliation.
 - Added configurable VAT/progressive-tax arithmetic, payroll journals, reducing-balance and units-of-production depreciation, asset disposal and impairment primitives.
 - Added bounded one-to-one bank reconciliation suggestions, statement/cash-flow utilities and finance mathematics with convergence checks.
