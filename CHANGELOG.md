@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0-rc.3 (numerical controls candidate; not published)
+- Scale-independent bounded conventional IRR with normalized residual validation.
+- Correct cost-of-sales and credit-based turnover ratios, return on equity and explicit undefined missing-data results.
+- Finite-result validation across exposed scalar finance helpers.
+- Bounded units-of-production asset schedules and overflow regression coverage.
+- Statutory PAYE, IFRS compliance and professional certification remain excluded.
+
 ## 0.3.0-rc.2 (consolidated review candidate; not published)
 - Dated pre-close reports and comparative results, detailed payslips and separate liability journal lines.
 - Stronger overlapping-period, control account and closing journal validation.
