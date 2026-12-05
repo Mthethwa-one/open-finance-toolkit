@@ -5,8 +5,23 @@
   "description": "Dependency-free accounting primitives using integer minor units.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
-  "scripts": { "build": "tsc -p tsconfig.json", "test": "npm run build && node --test test/*.test.mjs" },
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "devDependencies": { "typescript": "5.8.3" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  },
+  "files": [
+    "dist"
+  ]
 }

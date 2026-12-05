@@ -1,13 +1,16 @@
 # Open Finance Toolkit
 
+[![Tests](https://github.com/Mthethwa-one/open-finance-toolkit/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Mthethwa-one/open-finance-toolkit/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A small, independent TypeScript toolkit for building and teaching accounting software. It is not MO-1 and contains no copied proprietary source or real client records. Version 0.2.0 is an initial open-source library, not a production accounting system.
 
 ## Getting started
 Requires Node.js 22+ and npm.
 
 ```sh
-npm install
+npm ci --ignore-scripts
 npm test
+node examples/synthetic.mjs
 ```
 
 Build outputs are in `dist/`. Import `validateJournal`, `trialBalance`, `splitTax` and `reconciliationCandidates` from the built module.
@@ -21,7 +24,7 @@ console.log(splitTax(10000n, 1500n));
 Use integer minor units in a single currency. Tax rates are caller-provided; the example rate is illustrative, not a statutory-rate lookup. Tax rounding is half-up per supplied amount and may differ from jurisdictional or invoice-level requirements. Reconciliation returns possible matches only; human review is required. Trial balance is calculated from supplied journals; it does not establish completeness, period accuracy or financial statement compliance. BigInt requires explicit conversion for JSON serialization.
 
 ## Contributing
-Read CONTRIBUTING.md. Report security issues as described in SECURITY.md. No confidential records, credentials or copied commercial source are permitted.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). See [SUPPORT.md](SUPPORT.md) for usage questions and [SECURITY.md](SECURITY.md) for security issues. No confidential records, credentials or copied commercial source are permitted.
 
 ## Extended accounting modules
 
@@ -32,7 +35,11 @@ Read CONTRIBUTING.md. Report security issues as described in SECURITY.md. No con
 - Run `npm run build` then `node examples/synthetic.mjs` to explore fictional data.
 
 ## Roadmap
-Dated and sourced statutory rules, period-aware reporting, richer reconciliation review, package publishing review, and independent accounting validation. These remain planned.
+See the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [methodology and FAQ](docs/methodology.md), and [governance](GOVERNANCE.md) for assumptions, priorities and the review process.
+
+## Dated trial balance
+
+`periodTrialBalance(journals, startDate, endDate)` accepts dated journals and inclusive ISO calendar dates. It returns net opening and closing balances and separate period debit and credit movements in bigint minor units. Net debit is positive for a debit balance and negative for a credit balance. Supply all opening history in the same currency; this helper does not close or lock a period.
 
 ## Licence
 MIT. Package publication is disabled until release review.
