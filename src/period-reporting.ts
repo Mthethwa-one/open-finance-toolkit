@@ -3,6 +3,7 @@ import type {Classification} from './reporting.js';
 export type PeriodReportInput=Readonly<{journals:readonly DatedJournal[];chart:ReadonlyMap<string,Classification>;startDate:string;endDate:string}>;
 /** Pre-close period report. Closing entries must be excluded; opening nominal balances must be zero. */
 export function periodFinancialReport(input:PeriodReportInput){
+ for(const j of input.journals){if(j.date>=input.startDate&&j.date<=input.endDate&&(('source' in j&&j.source==='period-close')||('reference' in j&&typeof j.reference==='string'&&j.reference.startsWith('CLOSE-'))))throw new RangeError('Pre-close report must exclude current closing journals');}
  const rows=periodTrialBalance(input.journals,input.startDate,input.endDate);
  let openingAssets=0n,openingLiabilities=0n,openingEquity=0n,assets=0n,liabilities=0n,equityBeforeProfit=0n,income=0n,expenses=0n;
  const accounts=rows.map(row=>{
