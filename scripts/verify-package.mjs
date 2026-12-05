@@ -6,7 +6,8 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const root=process.cwd(), scratch=mkdtempSync(join(tmpdir(),'oft-package-'));
 const npm=process.platform==='win32'?'npm.cmd':'npm';
-const run=(args,cwd=root)=>execFileSync(npm,args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']});
+const npmCache=process.env.npm_config_cache??join(scratch,'npm-cache');
+const run=(args,cwd=root)=>execFileSync(npm,args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe'],env:{...process.env,npm_config_cache:npmCache}});
 const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 try{
  const pack=folder=>{
