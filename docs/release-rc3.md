@@ -2,6 +2,7 @@
 
 **Version:** 0.3.0-rc.3  
 **Verified engineering snapshot:** [9fb536049c162824ebcc0c2a136e04b8fb0dfd17](https://github.com/Mthethwa-one/open-finance-toolkit/commit/9fb536049c162824ebcc0c2a136e04b8fb0dfd17)  
+**GitHub prerelease:** [v0.3.0-rc.3](https://github.com/Mthethwa-one/open-finance-toolkit/releases/tag/v0.3.0-rc.3)  
 **Status:** Conditional GO for educational and developer review. Not approved for production statutory use.
 
 ## What is available
@@ -36,8 +37,8 @@ No formal external accounting or security certification is implied. Technical re
 - [x] Source install instructions and executable worked case
 - [x] Review final release documentation
 - [x] Document bounded same-toolchain reproducibility and the unresolved historical cross-environment archive difference; see [reproducibility findings](reproducibility.md)
-- [ ] Create a GitHub prerelease tag and notes on the approved commit
-- [ ] Enable GitHub Pages only after confirming free hosting settings
+- [x] Create GitHub prerelease tag `v0.3.0-rc.3` and notes on the approved commit
+- [ ] Enable GitHub Pages; owner action remains required because the available GitHub integration cannot administer Pages
 - [ ] Collect genuine feedback
 - [ ] npm distribution (separate owner approval required)
 
