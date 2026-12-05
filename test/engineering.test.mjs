@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ChartOfAccounts, validateJournalBatch, ledgerMovements, reversingJournal, closingJournal, reconcileControlAccount,
-  calculateVat, activeTaxRule, progressiveTax, vatReconciliation, payrollStatutoryStructure,
+  calculateVat, activeTaxRule, validateTaxRule, progressiveTax, vatReconciliation, payrollStatutoryStructure,
   calculatePayroll, payrollJournal, reducingBalanceSchedule, unitsOfProductionSchedule, disposeAsset, impairment,
   reconcileOneToOne, statementOfFinancialPosition, statementOfProfitOrLoss, statementOfChangesInEquity,
   directCashFlow, indirectCashFlow, validateCashFlow, budgetVsActual,
@@ -35,9 +35,11 @@ test('reversals and closing entries remain balanced', () => {
 test('VAT and tax rules retain classification and dated source metadata', () => {
   const rule={id:'ZA-VAT-example',jurisdiction:'ZA',version:'synthetic-1',effectiveFrom:'2026-01-01',rateBps:1500n,source:'https://www.sars.gov.za/',rounding:'half-up',verified:false};
   assert.equal(activeTaxRule([rule],'2026-02-01','ZA').id,rule.id);
+  validateTaxRule(rule);
   assert.deepEqual(calculateVat(11500n,1500n,true,'standard',rule),{net:10000n,vat:1500n,gross:11500n,classification:'standard',ruleId:rule.id});
   assert.equal(calculateVat(1000n,1500n,false,'exempt').vat,0n);
   assert.equal(progressiveTax(20000n,[{upTo:10000n,rateBps:1000n},{upTo:null,rateBps:2000n}]),3000n);
+  assert.throws(()=>progressiveTax(20000n,[{upTo:10000n,rateBps:1000n}]),/do not cover/);
   assert.deepEqual(vatReconciliation([{inputVat:100n,outputVat:250n},{inputVat:50n,outputVat:0n,adjustment:5n}]),{inputVat:150n,outputVat:250n,adjustments:5n,netVat:105n});
   assert.deepEqual(payrollStatutoryStructure({gross:1000n,paye:100n,uifEmployee:10n,uifEmployer:10n,sdl:5n}).netPay,890n);
 });

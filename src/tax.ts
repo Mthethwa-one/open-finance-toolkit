@@ -14,8 +14,13 @@ export type VatResult = Readonly<{ net: bigint; vat: bigint; gross: bigint; clas
 function money(value: unknown, label = 'amount'): asserts value is bigint { if (typeof value !== 'bigint' || value < 0n) throw new RangeError(`${label} must be a nonnegative bigint`); }
 function date(value: unknown): void { if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) !== value) throw new RangeError('Invalid tax date'); }
 function round(n: bigint, d: bigint, method: TaxRule['rounding']): bigint { if (method === 'down') return n / d; if (method === 'up') return (n + d - 1n) / d; return (2n * n + d) / (2n * d); }
+export function validateTaxRule(rule: TaxRule): void {
+  for (const label of ['id', 'jurisdiction', 'version', 'effectiveFrom', 'source'] as const) if (typeof rule[label] !== 'string' || rule[label].trim() === '') throw new TypeError(`Tax rule ${label} must be nonempty`);
+  date(rule.effectiveFrom); if (rule.effectiveTo !== undefined) { date(rule.effectiveTo); if (rule.effectiveTo < rule.effectiveFrom) throw new RangeError('Tax rule effective dates are reversed'); }
+  money(rule.rateBps, 'rateBps'); if (!['half-up', 'down', 'up'].includes(rule.rounding)) throw new RangeError('Invalid tax rounding'); if (typeof rule.verified !== 'boolean') throw new TypeError('Tax rule verified must be boolean');
+}
 export function activeTaxRule(rules: readonly TaxRule[], dateValue: string, jurisdiction: string, id?: string): TaxRule | undefined {
-  date(dateValue); const active = rules.filter(rule => rule.jurisdiction === jurisdiction && (id === undefined || rule.id === id) && dateValue >= rule.effectiveFrom && (rule.effectiveTo === undefined || dateValue <= rule.effectiveTo));
+  date(dateValue); const active = rules.filter(rule => { validateTaxRule(rule); return rule.jurisdiction === jurisdiction && (id === undefined || rule.id === id) && dateValue >= rule.effectiveFrom && (rule.effectiveTo === undefined || dateValue <= rule.effectiveTo); });
   if (active.length > 1) throw new RangeError(`Overlapping tax rules for ${jurisdiction} on ${dateValue}`);
   return active[0];
 }
@@ -34,7 +39,8 @@ export type TaxBracket = Readonly<{ upTo: bigint | null; rateBps: bigint }>;
 export function progressiveTax(taxableIncome: bigint, brackets: readonly TaxBracket[], rebate = 0n): bigint {
   money(taxableIncome, 'taxableIncome'); money(rebate, 'rebate'); if (brackets.length === 0) return 0n;
   let previous = 0n, tax = 0n;
-  for (const bracket of brackets) { if (bracket.upTo !== null && bracket.upTo < previous) throw new RangeError('Tax brackets must be ascending'); money(bracket.rateBps, 'rateBps'); const upper = bracket.upTo ?? taxableIncome; const slice = taxableIncome > upper ? upper - previous : taxableIncome > previous ? taxableIncome - previous : 0n; tax += round(slice * bracket.rateBps, 10000n, 'half-up'); if (taxableIncome <= upper) break; previous = upper; }
+  for (const bracket of brackets) { if (bracket.upTo !== null && bracket.upTo <= previous) throw new RangeError('Tax brackets must be strictly ascending'); money(bracket.rateBps, 'rateBps'); const upper = bracket.upTo ?? taxableIncome; const slice = taxableIncome > upper ? upper - previous : taxableIncome > previous ? taxableIncome - previous : 0n; tax += round(slice * bracket.rateBps, 10000n, 'half-up'); if (taxableIncome <= upper) break; previous = upper; }
+  if (previous < taxableIncome && brackets.at(-1)?.upTo !== null) throw new RangeError('Tax brackets do not cover taxable income');
   return tax > rebate ? tax - rebate : 0n;
 }
 export function payrollStatutoryStructure(input: Readonly<{ gross: bigint; paye: bigint; uifEmployee: bigint; uifEmployer: bigint; sdl: bigint }>) {
