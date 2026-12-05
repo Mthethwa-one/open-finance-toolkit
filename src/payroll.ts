@@ -124,3 +124,17 @@ export function detailedPayrollJournal(input:{id:string;date:string;employees:re
  validateJournal({id:input.id,postings});
  return {id:input.id,date:input.date,postings,payroll,reference:'PAYROLL-'+input.id};
 }
+
+/** Compares gross posting amounts per account and side, not just balanced totals. No automatic corrections. */
+export function reconcileDetailedPayrollJournal(input:Parameters<typeof detailedPayrollJournal>[0],actual:Parameters<typeof validateJournal>[0]){
+ const expected=detailedPayrollJournal(input);validateJournal(actual);
+ const totals=(postings:typeof actual.postings)=>{
+  const result=new Map<string,{debit:bigint;credit:bigint}>();
+  for(const p of postings){const r=result.get(p.account)??{debit:0n,credit:0n};r.debit+=p.debit;r.credit+=p.credit;result.set(p.account,r);}
+  return result;
+ };
+ const e=totals(expected.postings),a=totals(actual.postings);
+ const accounts=[...new Set([...e.keys(),...a.keys()])].sort();
+ const differences=accounts.map(account=>({account,debitDifference:(a.get(account)?.debit??0n)-(e.get(account)?.debit??0n),creditDifference:(a.get(account)?.credit??0n)-(e.get(account)?.credit??0n)})).filter(r=>r.debitDifference!==0n||r.creditDifference!==0n);
+ return {reconciled:differences.length===0,differences};
+}
