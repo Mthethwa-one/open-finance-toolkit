@@ -34,6 +34,7 @@ jobs:
       - run: node examples/synthetic.mjs
       - run: node examples/end-to-end.mjs
       - run: npm run package:check
+      - run: node scripts/verify-package.mjs
 
   dependency-audit:
     runs-on: ubuntu-latest
