@@ -1,6 +1,6 @@
 {
   "name": "open-finance-toolkit",
-  "version": "0.2.0",
+  "version": "0.3.0-rc.1",
   "private": true,
   "description": "Dependency-free accounting primitives using integer minor units.",
   "type": "module",
