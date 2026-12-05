@@ -5,6 +5,8 @@
 A small, independent TypeScript toolkit for building and teaching accounting software. It is not MO-1 and contains no copied proprietary source or real client records. Version 0.3.0-rc.3 is an open-source educational and developer release candidate, not a production accounting system.
 
 ## Getting started
+Start with the [installation guide](docs/getting-started.md), [worked accounting case](docs/worked-example.md), [API map](docs/api-guide.md), [reproducibility findings](docs/reproducibility.md) and [RC.3 release notes](docs/release-rc3.md). The [static documentation site source](docs/index.html) is prepared for optional free GitHub Pages hosting; deployment is not claimed.
+
 Requires Node.js 22+ and npm.
 
 ```sh
@@ -24,7 +26,7 @@ console.log(splitTax(10000n, 1500n));
 Use integer minor units in a single currency. Tax rates are caller-provided; the example rate is illustrative, not a statutory-rate lookup. Tax rounding is half-up per supplied amount and may differ from jurisdictional or invoice-level requirements. Reconciliation returns possible matches only; human review is required. Trial balance is calculated from supplied journals; it does not establish completeness, period accuracy or financial statement compliance. BigInt requires explicit conversion for JSON serialization.
 
 ## Contributing
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). See [SUPPORT.md](SUPPORT.md) for usage questions and [SECURITY.md](SECURITY.md) for security issues. No confidential records, credentials or copied commercial source are permitted.
+Students, educators and developers are welcome to reproduce the fictional case, report discrepancies and contribute independently calculated test fixtures. Please use [GitHub issues](https://github.com/Mthethwa-one/open-finance-toolkit/issues) for substantive feedback. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). See [SUPPORT.md](SUPPORT.md) for usage questions and [SECURITY.md](SECURITY.md) for security issues. No confidential records, credentials or copied commercial source are permitted.
 
 ## Extended accounting modules
 
