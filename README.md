@@ -35,7 +35,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUC
 - Run `npm run build` then `node examples/synthetic.mjs` to explore fictional data.
 
 ## Roadmap
-See the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [methodology and FAQ](docs/methodology.md), and [governance](GOVERNANCE.md) for assumptions, priorities and the review process.
+See the [roadmap](ROADMAP.md), [architecture](ARCHITECTURE.md), [methodology and FAQ](docs/methodology.md), [tax boundary](docs/tax.md), and [governance](GOVERNANCE.md) for assumptions, priorities and the review process. The [fictional dataset](datasets/fictional-business.json) is synthetic and uses strings for JSON amounts so it can be loaded without losing integer precision.
 
 ## Dated trial balance
 

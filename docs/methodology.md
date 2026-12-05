@@ -10,17 +10,21 @@ Postings have one positive side, debit or credit. Each journal must balance exac
 
 ## Tax and payroll
 
-Tax splitting accepts caller-supplied basis points: 1500 basis points is 15%. Results use half-up rounding on nonnegative amounts for the supplied amount. Whether actual tax should be rounded per line, per invoice or on a return is outside this helper. Payroll sums supplied values; it does not determine who is liable, compute PAYE/UIF/SDL, publish payslips or transmit employee data.
+Tax splitting accepts caller-supplied basis points: 1500 basis points is 15%. Results use half-up rounding on nonnegative amounts for the supplied amount. `tax.ts` adds dated rule metadata, VAT classifications, configurable progressive brackets and a VAT reconciliation, but the repository contains no verified SARS tax table. Every statutory rule must be sourced, dated, jurisdiction-scoped, versioned and independently checked before use. Payroll calculations sum fictional employee inputs and can produce a balanced journal; they do not determine who is liable, compute verified PAYE/UIF/SDL, publish payslips or transmit employee data.
 
 ## Depreciation and reconciliation
 
 Straight-line allocation spreads cost less residual value across supplied whole periods and allocates remainder cents to earlier periods. A depreciation schedule does not establish a tax allowance, date of recognition or accounting policy. Reconciliation suggestions match signed amounts within the caller's date tolerance; every candidate requires human review before any action in the caller's system.
 
+## Control accounts and release boundaries
+
+`openItemsAsOf` reports receivable or payable open items. For receivables, the expected control-account net debit equals `netOpen`; for payables, it equals `-netOpen`. `reconcileControlAccount` returns a difference and a boolean and never silently adjusts either side. A locked period rejects new ledger journals. `reconcileOneToOne` is deliberately bounded and marks every suggestion for review; ambiguous records remain unmatched candidates.
+
 ## FAQ
 
 - **Can I run this against client data?** The repo is for development and education. Use synthetic data in this repo and independently review any real-world use.
 - **Do the ratios involve rounding?** The ratio helper returns exact numerator/denominator pairs; the caller decides display format and rounding. When the denominator is zero the result is `null`.
-- **Where is the public API?** Build the project and read `dist/index.d.ts`; the [synthetic example](../examples/synthetic.mjs) shows several calls together. Package publication is disabled.
+- **Where is the public API?** Build the project and read `dist/index.d.ts`; the [synthetic example](../examples/synthetic.mjs) shows several calls together. Package publication is disabled by the `private` package flag until a maintainer completes release review.
 
 ## Open invoice ageing (review draft)
 

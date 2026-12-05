@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Added chart-of-accounts and ledger validation, period locks, reversals, closing entries and explicit AR/AP control-account reconciliation.
+- Added configurable VAT/progressive-tax arithmetic, payroll journals, reducing-balance and units-of-production depreciation, asset disposal and impairment primitives.
+- Added bounded one-to-one bank reconciliation suggestions, statement/cash-flow utilities and finance mathematics with convergence checks.
+- Added declaration exports, package file allowlisting, clean-consumer verification and engineering regression tests.
 - Added single-currency customer/supplier ageing, explicit allocations and unapplied source balances.
 - Added date-range trial balance with opening, movement and closing calculations.
 - Rejected invalid tax flags, non-string reconciliation dates and malformed payroll amounts.

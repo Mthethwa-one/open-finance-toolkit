@@ -10,7 +10,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:smoke": "npm run build && node examples/synthetic.mjs",
+    "package:check": "npm run build && npm pack --dry-run --ignore-scripts --cache /tmp/open-finance-npm-cache"
   },
   "exports": {
     ".": {
@@ -22,6 +25,8 @@
     "typescript": "5.8.3"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "fictional": true,
+  "currency": "ZAR",
+  "business": "Umoya Stationery (Pty) Ltd",
+  "period": "2026-01",
+  "note": "Synthetic educational data only; no real person, customer, supplier, bank or tax record is represented.",
+  "chartOfAccounts": [
+    {"id":"1000","name":"Bank","classification":"asset"},
+    {"id":"1100","name":"Trade receivables control","classification":"asset","controlFor":"receivable"},
+    {"id":"2000","name":"Trade payables control","classification":"liability","controlFor":"payable"},
+    {"id":"3000","name":"Share capital","classification":"equity"},
+    {"id":"4000","name":"Sales","classification":"income"},
+    {"id":"5000","name":"Purchases","classification":"expense"},
+    {"id":"5100","name":"Payroll expense","classification":"expense"}
+  ],
+  "openingBalancesMinorUnits": {"1000":"1000000","3000":"1000000"},
+  "customers": [{"id":"CUST-001","name":"Fictional Corner Shop"}],
+  "suppliers": [{"id":"SUP-001","name":"Fictional Paper Wholesaler"}],
+  "invoices": [{"id":"AR-001","side":"receivable","counterpartyId":"CUST-001","postingDate":"2026-01-05","dueDate":"2026-02-04","amount":"115000"},{"id":"AP-001","side":"payable","counterpartyId":"SUP-001","postingDate":"2026-01-06","dueDate":"2026-02-05","amount":"57500"}],
+  "paymentsAndReceipts": [{"id":"RCPT-001","kind":"payment","side":"receivable","counterpartyId":"CUST-001","postingDate":"2026-01-20","amount":"50000"},{"id":"PAY-001","kind":"payment","side":"payable","counterpartyId":"SUP-001","postingDate":"2026-01-22","amount":"25000"}],
+  "employees": [{"id":"EMP-001","name":"Synthetic Employee A","basicSalary":"300000","employeeDeductions":"30000","employerContributions":"6000"}],
+  "fixedAssets": [{"id":"FA-001","description":"Synthetic office printer","acquisitionDate":"2026-01-03","cost":"120000","residualValue":"10000","usefulLifePeriods":36}],
+  "bankStatement": [{"id":"BANK-001","date":"2026-01-20","amount":"50000","reference":"RCPT-001"}]
+}
