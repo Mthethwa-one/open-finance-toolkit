@@ -54,3 +54,6 @@ See [source-reviewed tax estimates](docs/tax.md) and [validation and remaining r
 
 ### Consolidated engineering candidate
 The candidate preserves Phase 2 controls and incorporates selected detailed-payroll and finance features from the parallel candidate. `periodFinancialReport` derives pre-close period results from complete dated history, rejecting nonzero opening nominal balances; callers must exclude the current closing journal. `compareFinancialPeriods` compares nonoverlapping periods. `calculateDetailedPayroll` and `detailedPayrollJournal` compute and separate supplied earnings and deduction components. Portfolio return/variance/standard deviation validate weights, covariance symmetry and positive semidefiniteness within a numerical tolerance; schedule lengths and covariance dimensions are bounded. `zaAnnualizedPayeEstimate` is explicitly not statutory withholding. See [consolidation review notes](docs/consolidation-review.md).
+
+### Numerical controls
+See [numerical release review](docs/numerical-release-review.md) for conventional IRR assumptions, correct turnover numerators, undefined-ratio handling and asset schedule bounds. This is a scoped development library; unsupported statutory functions must not be used as certified calculations.

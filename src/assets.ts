@@ -21,7 +21,7 @@ export function reducingBalanceSchedule(cost: bigint, residual: bigint, rateBps:
   return result;
 }
 export function unitsOfProductionSchedule(cost: bigint, residual: bigint, units: readonly bigint[], totalExpectedUnits: bigint): AssetPeriod[] {
-  positive(cost, 'cost'); positive(residual, 'residual'); positive(totalExpectedUnits, 'totalExpectedUnits'); if (residual > cost || units.length === 0) throw new RangeError('Invalid units-of-production inputs');
+  positive(cost, 'cost'); positive(residual, 'residual'); positive(totalExpectedUnits, 'totalExpectedUnits'); if (residual > cost || totalExpectedUnits === 0n || units.length === 0 || units.length > 12000) throw new RangeError('Invalid units-of-production inputs');
   let carrying = cost, consumed = 0n; const depreciable = cost - residual; const result: AssetPeriod[] = [];
   for (let i = 0; i < units.length; i++) { positive(units[i], 'units'); consumed += units[i]!; if (consumed > totalExpectedUnits) throw new RangeError('Units exceed total expected units'); const opening = carrying; const target = (depreciable * consumed) / totalExpectedUnits; const depreciation = target - (cost - carrying); carrying -= depreciation; result.push({ period: i + 1, opening, depreciation, closing: carrying, accumulated: cost - carrying }); }
   return result;
