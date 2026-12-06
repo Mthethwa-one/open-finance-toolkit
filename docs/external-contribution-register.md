@@ -77,3 +77,26 @@ The issue is a broad test-coverage request and already has active contributor wo
 Independent local verification used fetched NumPy Financial main commit `031ed55d322b7aad57311b9d63b589c79df942a1`. The existing suite passed `110 passed`; coverage was 99% overall with six defensive branches uncovered. PR #140's test file was applied temporarily, without committing or modifying the external checkout, and the combined suite passed `193 passed` in 2.22s. The temporary file was removed afterward.
 
 This validates the proposed tests against the fetched source, but does not imply PR #140 is accepted or authorize duplicate work. Decision: **Duplicate work / maintainer work already available**. Monitor PR #140 and pursue a replacement only if maintainers close it without merging and identify a specific uncovered area.
+
+## Subsequent contribution fit-check — 2026-12-06
+
+The following findings supersede earlier candidate decisions. They do not authorise external submissions.
+
+| Assignment | Additional evidence | Decision |
+|---|---|---|
+| hledger #2854 | [Maintainer explicitly opposes ignoring fixation syntax](https://github.com/hledgerorg/hledger/issues/2854#issuecomment-6899709215) because that silently changes accounting meaning. | **NO-GO** for the proposed parser correction. |
+| ERPNext #70680 | [PR #62629](https://github.com/frappe/erpnext/pull/62629) is already merged; [issue comment](https://github.com/frappe/erpnext/issues/70680#issuecomment-7420612540) confirms its behaviour on v16 and mentions a backport request. | **Duplicate fix / backport pending**; do not create another fix. |
+| Akaunting #3384 | [Other contributors expressed interest](https://github.com/akaunting/akaunting/issues/3384#issuecomment-6844377351). | **Maintainer clarification required**; avoid competing work. |
+| Math.js #3754 | [PR #3750](https://github.com/josdejong/mathjs/pull/3750) and [PR #3819](https://github.com/josdejong/mathjs/pull/3819) already cover the proposed fix and edge-case tests. | **Duplicate work**. |
+| Freqtrade #2821 | [Maintainer moderation](https://github.com/freqtrade/freqtrade/issues/2821#issuecomment-4184368650) rejects AI-generated spam; the feature is disputed. | **NO-GO** for unsolicited implementation or AI-generated comments. |
+| Chart.js #12594 | [Open PR #12595](https://github.com/chartjs/Chart.js/pull/12595) already addresses the exact controller-cleanup defect. | **Duplicate work**. |
+| ESLint #21631 | [PR #21547](https://github.com/eslint/eslint/pull/21547) covers similar invalid suggestions in a different rule. The template requires AI disclosure and human review. | **Conditional GO**; establish whether the actual rule is already covered and comply with current contribution policy. |
+| MDN #46804 | [Open PR #46805](https://github.com/mdn/content/pull/46805) by another contributor makes the identical expected-output correction. | **Duplicate work**; withdraw our local patch from submission queue. |
+| Pandas #72643 | [Issue discussion](https://github.com/pandas-dev/pandas/issues/72643) includes two other contributors expressing interest. Independent local reproduction and 14 isolated assertions passed, described below. | **Conditional GO**; upstream pytest remains unverified; respect existing contributors and seek direction before submission. |
+| Open edX #39473 | A subsequent connector lookup returned no usable issue title/state, and PR search returned HTTP 422. | **Verification blocked in this environment**; previous snapshot is not a current availability guarantee. |
+
+### Independent pandas local check
+
+In pandas 2.2.3, the exact issue fixture (headerless CSV with rows A,x,1 and B,y,2, then set_index([0,1])) produced header `,1,2` and round-trip index names `[None, '1']`. A process-local replacement of CSVFormatter._get_index_label_multiindex used an explicit None check instead of truthiness. It produced header `0,1,2` and round-trip names `['0','1']`. Both assertions passed. Twelve additional assertions tested six names (0, False, None, empty string, region, 1) with default and explicitly supplied index labels. All passed. The original method was restored before exiting. This is local behavioural evidence only, not an upstream build, upstream pytest pass, or proof of submission readiness.
+
+No external files were modified, no external issue claims or comments were posted, and no external PRs or duplicate applications were submitted. No paid resource was used.
