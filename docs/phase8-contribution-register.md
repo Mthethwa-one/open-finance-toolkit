@@ -100,3 +100,35 @@ This package is not submission-ready until ASV runs under a supported Python ver
 - The verified toolkit baseline remains 107 tests; no new claim is made here without rerunning the project suite.
 - No private commercial repository was accessed or modified.
 - Expenditure: R0.
+
+## Phase 9 validation update — 2026-12-06
+
+### Pandas #72643
+
+Current issue state remains open with the `Needs Triage` label. No issue-linked competing pull request was found, but two contributors have posted `take` comments. Pandas guidance says issues requiring triage or with another contributor assigned should not be claimed before maintainer direction.
+
+The independent pandas-review verdict was **BLOCKED → NITS ONLY**. It found no correctness defect in commit `67f17f146fe39dc6c40ab3d6e78e0357aca5bd77`, confirmed the explicit `None` check, regression test and whatsnew entry, and confirmed no merge-base drift. The reviewer’s clone could not import the compiled extension, so its test execution was unavailable; the primary local source-built environment independently recorded 9 focused passes and 165 CSV tests passed / 10 skipped.
+
+The package is therefore **not submission-ready** until a human contributor obtains maintainer triage/direction, performs the required human review, and supplies the exact Pandas AI disclosure. No external PR or issue comment was made.
+
+Required disclosure content for a future submission:
+
+> I used Codex (GPT-5.6, default reasoning effort) to assist with reproducing the issue, drafting the implementation, writing the regression test and preparing the documentation entry. I reviewed the complete diff and ran the focused and full `test_to_csv.py` test selections. The independent `pandas-review` verdict was `BLOCKED → NITS ONLY`; the remaining blocker is the issue’s `Needs Triage` state and contributor-interest comments, not a code finding. I did not use AI to speak for me in the issue or pull request.
+
+This disclosure must be reviewed and submitted in the contributor’s own words; Codex does not claim that human review has occurred.
+
+### NumPy Financial #36
+
+This opportunity is now **superseded / duplicate**. Upstream PR [#160](https://github.com/numpy/numpy-financial/pull/160) adds scalar and array `pmt` benchmarks and has successful CI on supported Python 3.13, 3.14 and 3.15 environments. Our local benchmark commit `aca71e0ea4bd8277961930d2bc95d9f212704b3d` must not be submitted. Its local ASV run was not claimed as successful.
+
+### Remaining five Phase 8 candidates
+
+- JupyterLab #12178 now has competing active PRs #20759 and #18978: **NO-GO**.
+- JupyterLab #16145 has active PR #15048 and prior related work: **NO-GO**.
+- Jupyter Server #746 remains a security-sensitive maintainer-clarification item with no accepted implementation: **CONDITIONAL GO**, no patch.
+- Jupyter Notebook #7020 still points to shared JupyterLab output code and has no actionable Notebook patch: **CONDITIONAL GO only after maintainer routing**, no patch.
+- MDN #35030 remains open with maintainer permission in the thread but requires a human-agreed scope and human-authored discussion; **CONDITIONAL GO**, no patch.
+
+### Internal integration
+
+Internal PR #22 was merged after all hosted checks passed. Integrated main is now `1a0468b9db2104b6d746f5a17bb3239037b8a531`. The toolkit’s 107-test baseline, documentation website and RC.3 release were preserved.
