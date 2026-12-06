@@ -32,3 +32,15 @@ Each candidate was selected from an open issue in an established public reposito
 ## Approval and execution gate
 
 For an approved candidate, the next record must include the exact checkout commit, maintainer confirmation that the issue is available, patch scope, independent expected result, local test output, and the external PR URL after submission. Until then, every entry remains **Approval required**.
+
+## Phase 6 Batch 1 preflight update — 2026-12-06
+
+| Assignment | Upstream commit | Current status | Reproduction / competing-work evidence | Decision |
+|---|---|---|---|---|
+| NumPy Financial #130 | `031ed55d322b7aad57311b9d63b589c79df942a1` | Issue remains open, but PR [#157](https://github.com/numpy/numpy-financial/pull/157) merged on 2026-11-04 and addresses the documentation clarification. | Issue discussion confirms the reporter accepted documentation as the solution; merged PR is the relevant implementation. | **Already resolved**; no duplicate patch. |
+| Decimal.js #262 | `b1d1e311eb272b16f5b2ca0e0d1f4c4fa8558edf` | Open, with active competing PR [#278](https://github.com/MikeMcl/decimal.js/pull/278). Maintainer stated the test is outdated and they intend to update it. | Issue maintainer comment: test no longer runs and was intentionally excluded from the runner; active PR title is `test: fix and run the powSqrt module`. | **Duplicate work**; do not modify or contact maintainer. |
+| NumPy Financial #173 | `031ed55d322b7aad57311b9d63b589c79df942a1` | Open, with active competing PR [#174](https://github.com/numpy/numpy-financial/pull/174). | Issue discussion records another contributor’s intended float-promotion fix and integer-input tests. | **Duplicate work**; do not modify or contact maintainer. |
+| Math.js #3855 | `40bab9c5739ced66621e1426e343f204aa74c2d5` | Open; no competing PR identified in the open-PR scan. Maintainer discussion requests a better intransitive-triple analysis and says replacement is planned for a future major release. | Reproduced exactly: `compareNatural('.a','0xa') === -1` and the reverse comparison is also `-1`; sorting the two input orders returns opposite orders. | **Conditional GO**; maintainer clarification required before a fix. A replacement comparator would be an architectural change, not a local patch. |
+| Beancount #1056 | `a8dfa67d85d93412a5873844789f7b619f9132e1` | Open; no competing fix PR identified in the open-PR scan. | Issue fixture reproduced in the report; discussion says an earlier sort-key change alone does not resolve the later loader sort. Include order versus per-file line order must be confirmed with maintainers. | **Conditional GO**; reproduce in a built checkout and seek maintainer direction before implementation. |
+
+No external repositories were modified, no issues were claimed, and no external comments or pull requests were submitted during this preflight.
