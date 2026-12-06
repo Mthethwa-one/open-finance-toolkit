@@ -69,3 +69,11 @@ No external repositories were modified, no issues were claimed, and no external 
 | Chart.js #12594 | `a896869e8a29e47f187fd099eb27a34051c1cc8b` | Open, no comments, active repository. No direct competing PR identified. | **Verification pending**; browser lifecycle test environment required. |
 | ESLint #21631 | `8f5174c30536b9eef15fad4251d9ed86f6693414` | Open, one comment. Issue includes explicit reporter AI acknowledgment; current ESLint contribution policy must be followed. | **Verification pending**; local rule test and fixer analysis required. |
 | Open edX #39473 | `68cc7a06d0e61e3d0609e0a23c63e076405d059b` | Open, one comment, active repository. No direct competing PR identified. | **Verification pending**; documentation conventions and link checker required. |
+
+## Phase 7 NumPy Financial #58 verification — 2026-12-06
+
+The issue is a broad test-coverage request and already has active contributor work. Draft [PR #140](https://github.com/numpy/numpy-financial/pull/140) adds 83 tests across zero-rate paths, error handling, broadcasting, analytical identities, `_convert_when`, IRR selection and MIRR edge cases. PR #155 adds additional NPV/IRR cases. Creating another overlapping test file would duplicate active work.
+
+Independent local verification used fetched NumPy Financial main commit `031ed55d322b7aad57311b9d63b589c79df942a1`. The existing suite passed `110 passed`; coverage was 99% overall with six defensive branches uncovered. PR #140's test file was applied temporarily, without committing or modifying the external checkout, and the combined suite passed `193 passed` in 2.22s. The temporary file was removed afterward.
+
+This validates the proposed tests against the fetched source, but does not imply PR #140 is accepted or authorize duplicate work. Decision: **Duplicate work / maintainer work already available**. Monitor PR #140 and pursue a replacement only if maintainers close it without merging and identify a specific uncovered area.
