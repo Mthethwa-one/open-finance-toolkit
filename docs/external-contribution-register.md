@@ -44,3 +44,9 @@ For an approved candidate, the next record must include the exact checkout commi
 | Beancount #1056 | `a8dfa67d85d93412a5873844789f7b619f9132e1` | Open; no competing fix PR identified in the open-PR scan. | Issue fixture reproduced in the report; discussion says an earlier sort-key change alone does not resolve the later loader sort. Include order versus per-file line order must be confirmed with maintainers. | **Conditional GO**; reproduce in a built checkout and seek maintainer direction before implementation. |
 
 No external repositories were modified, no issues were claimed, and no external comments or pull requests were submitted during this preflight.
+
+## Phase 6 additional preparation — 2026-12-06
+
+| Assignment | Upstream commit | Reproduction and implementation | Verification | Status / patch |
+|---|---|---|---|---|
+| MDN Web Docs #46804 | `1529219f77173c07df568b8aa55caab4ae1f3cce` | Confirmed JavaScript returns numeric `9733`, while the interactive example quoted it as a string. Changed only the expected-output comment. | `prettier --check` passed; `markdownlint-cli2` passed with 0 issues; `git diff --check` passed. | **Ready for owner approval**. Local-only branch `codex/issue-46804-codepoint-output`, commit `f33e09bb46602e80ed0e99279dfc916cad933be2`. No external PR submitted. |
