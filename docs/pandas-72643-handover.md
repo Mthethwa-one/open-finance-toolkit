@@ -40,3 +40,7 @@ The independent review environment could not import its compiled Pandas extensio
 ## Policy and remaining gates
 
 Pandas requires disclosure of automated-tool use, full review of the result, no AI-written community interaction, and a `pandas-review` result of `LGTM` or `NITS ONLY`. The issue remains `Needs Triage` and has two contributor-interest comments, so maintainer direction must be obtained before claiming the issue. The human contributor must adapt the draft disclosure in the prepared PR description, perform the final review personally and obtain owner approval.
+
+## Subsequent availability check — 2026-12-06
+
+The [upstream issue #72643](https://github.com/pandas-dev/pandas/issues/72643) remains open and now has an assigned external contributor. The previous conditional submission recommendation is superseded: **NO-GO for submission while assigned**. Preserve the candidate for personal learning only. Do not claim the issue, open a competing PR, or generate community comments. If upstream circumstances change, a fresh availability and policy check is required. The historical test evidence above is retained; it does not count as an external contribution or acceptance.
